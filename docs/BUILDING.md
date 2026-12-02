@@ -7,7 +7,7 @@ DinoPad does not distribute a ROM or ROM-derived playable output. All generation
 
 ## Host requirements
 
-- Apple Silicon Mac with Xcode (26.x observed) and the iOS Simulator SDK
+- Apple Silicon Mac running macOS 11 or later, with Xcode (26.x observed) and its macOS and iOS Simulator SDKs
 - CMake >= 3.20, Ninja, Git, Python 3, `make`
 - A MIPS-targeting Clang for building the recompiled patch library (`PATCHES_C_COMPILER`). Upstream notes that stock Clang 19+ from the Visual Studio Installer dropped MIPS support; [n64recomp-clang](https://github.com/LT-Schmiddy/n64recomp-clang/releases) provides MIPS-capable builds. On macOS this must be resolved during Phase 2 toolchain bring-up.
 - At least 20 GiB free disk (bootstrap observed 28 GiB free)
@@ -259,3 +259,68 @@ and publication recording.
 - `create_window()` in dino-recomp's `src/runtime/gfx.cpp` is currently a compile-time `static_assert` on Apple; the DinoPad adapter replaces this path (see `docs/ARCHITECTURE.md` section 4.1).
 - MIPS Clang version mismatches fail only at patch build time; record the exact toolchain version in `dependencies.lock.json` once pinned.
 - Keep incremental builds preferred; clean only the smallest implicated target (`docs/IMPLEMENTATION_PLAN.md` section 7).
+
+## Restored Adventure: private self-build
+
+The base edition cannot be converted to Restored Adventure by importing an
+`.nrm` file. DinoPad's iOS/iPadOS port uses ahead-of-time native code and does
+not permit JIT or runtime executable mod loading. DinoMod Enhanced must
+therefore be compiled into a separate app and signed by the person building it.
+
+Users who obtain DinoMod Enhanced **v0.9.3** from its
+[official project](https://github.com/EoinODoodles/dinomod-enhanced-recompiled)
+may create a private Restored build from source. It needs the exact original
+big-endian dump described in the [player guide](PLAYER_GUIDE.md#required-game-dump-exact-build):
+
+```sh
+git clone https://github.com/chrissotraidis/dinopad.git
+cd dinopad
+
+# macOS host prerequisites
+brew install cmake ninja xdelta
+scripts/bootstrap.sh
+scripts/build-tools.sh
+
+# DinoMod's private asset-generation environment
+python3 -m venv .goal-loop/dinomod-venv
+.goal-loop/dinomod-venv/bin/pip install \
+  -r ref/dinomod-enhanced-recompiled/requirements.txt
+
+# Use the exact original big-endian dump described below.
+mkdir -p ref/DINO
+cp /absolute/path/to/your/original/rom ref/DINO/rom
+scripts/generate-base.sh --rom ref/DINO/rom
+scripts/generate-restoration.sh
+
+# Build native host shader tools, then the private Restored device app.
+cmake -S . -B build-macos -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-macos --target DinoPad
+scripts/build-ios-device.sh --distribution restored \
+  --team YOUR10CHARTEAMID --allow-provisioning-updates
+```
+
+The signed app is produced at
+`build-ios-device/Release-iphoneos/DinoPad.app` and can be installed with Xcode
+or `xcrun devicectl`. An unsigned private candidate can instead be built without
+`--team` and packaged with
+`scripts/package-ios.sh --candidate --distribution restored`; it still must be
+signed before installation. Generated DinoMod code/data and a Restored IPA are
+for the user's private build only and must not be redistributed without
+DinoMod permission. Installing the private build over the same DinoPad bundle
+is intended to preserve the existing app container, including Prototype saves
+and settings; do not delete the installed app first.
+
+## Local development notes
+
+The unreleased [base-game module preparation](PORTABLE_MODULE.md) can build
+an empty iOS shell without a ROM. Its portable game module still needs validation
+with the supported original input before it is offered through PadMint.
+
+The macOS command creates `build-macos/DinoPad.app`. The iOS commands create
+ROM-free local development apps for Simulator or an unsigned `iphoneos`
+target. A personal development team may be specified for local device testing;
+this is not a distribution workflow.
+
+Never add a ROM, save, generated game code, private fixture, signing material,
+or local absolute path to the repository. Run the package checks in the build
+guide before treating any local artifact as testable.

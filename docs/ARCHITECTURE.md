@@ -214,3 +214,41 @@ macOS arm64 (base frame -> title -> gameplay -> audio/input/save) -> static Dino
   implementation excluded from the mobile link.
 - DinoMod redistribution clearance unresolved (release gate only).
 - Disk pressure (28 GiB free at bootstrap) before full AOT generation.
+
+## 14. What DinoPad adds
+
+DinoPad's maintained work in this repository is the integration layer around
+those upstreams:
+
+- native AppKit/UIKit setup, ROM import, replacement, and private storage;
+- a dinosaur-themed development launcher with **Restored Adventure** and warned
+  **Prototype Mode** choices, plus a Prototype-only public configuration;
+- complete N64 touch input, controller handoff, editable phone/tablet layouts,
+  and a persistent in-game menu;
+- Metal-window, iOS renderer, mobile sampler, cross-compilation, thread,
+  autorelease, audio, and session-lifecycle fixes;
+- static restoration dispatch with no JIT, no runtime code writes, no writable
+  mod scanning, and no arbitrary mod installation;
+- separate saves and settings for Restored and Prototype sessions;
+- native settings, ROM management, diagnostics sharing, quit-to-home, and
+  restartable in-process play sessions;
+- reproducible dependency pins, a locked 28-file patch set, ROM-free package
+  checks, smoke tests, and evidence-backed platform status.
+
+All maintained upstream changes live as reviewable patches under
+[`patches/`](../patches/). Reference checkouts under `ref/` are ignored,
+reproducible, and push-disabled; DinoPad does not silently rewrite upstream
+history.
+
+## 15. Repository guide
+
+| Path | Purpose |
+|---|---|
+| [`apple/app/`](../apple/app/) | Native iOS/iPadOS shell, controls, settings, diagnostics, ROM setup, and lifecycle integration. |
+| [`src/app/`](../src/app/) | Native macOS home and support integration. |
+| [`src/runtime/`](../src/runtime/) | DinoPad-owned runtime adapters. |
+| [`src/restoration/`](../src/restoration/) | Static restoration integration boundary. |
+| [`patches/`](../patches/) | Ordered, replayable changes against exact upstream pins. |
+| [`scripts/`](../scripts/) | Bootstrap, build, smoke-test, runtime-guard, and package-safety automation. |
+| [`docs/`](./) | Architecture, implementation status, upstream inventory, rights analysis, testing, and release gates. |
+| [`docs/evidence/`](evidence/) | Curated outputs that support platform and feature claims. |

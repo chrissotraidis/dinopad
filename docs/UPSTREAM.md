@@ -141,3 +141,76 @@ supports only its bundled pins.
 | iPhone Simulator arm64 | Xcode 26.6 / iOS 26.5 Simulator | Green (Phase 5): full native shell/runtime matrix, save relaunch, and 600-second gameplay evidenced |
 | iPad Simulator arm64 | Xcode 26.6 / iPadOS 26.5 Simulator | Green (Phase 6): full native shell/runtime matrix, measured PaperPad parity, save relaunch, and 600-second gameplay evidenced |
 | Physical iPhone / iPad | Xcode 26.6 / iPhoneOS 26.5 SDK | Unsigned arm64 device build green; signing/install/runtime blocked by zero known devices and zero valid identities (Phases 7-8) |
+
+## 8. Credits and Apple platform history
+
+The shortest honest description of the project is:
+
+**Dinosaur Planet: Recompiled supplies the game port; DinoMod Enhanced supplies
+the restoration work; N64Recomp, N64ModernRuntime, and RT64 supply the core
+technology; PaperPad supplied proven Apple-product patterns; DinoPad integrates
+and adapts that stack into the Apple applications in this repository.**
+
+| Project | What that project provides | Relationship to DinoPad |
+|---|---|---|
+| [Dinosaur Planet: Recompiled](https://github.com/DinosaurPlanetRecomp/dino-recomp) | The base *Dinosaur Planet* static-recompilation project: game-specific recompiled code, runtime integration, launcher foundation, rendering integration, and mod support. | **Direct foundation.** DinoPad builds the pinned v0.3.0 source and carries replayable Apple patches around it. DinoPad does not claim authorship of the base recompilation. |
+| [DinoMod Enhanced](https://github.com/EoinODoodles/dinomod-enhanced-recompiled) | Community restoration work for the December 2000 prototype, including fixes for bugs and progression blockers. | **Restored Adventure foundation.** DinoPad statically integrates the pinned v0.9.3 restoration for constrained Apple runtimes. The restoration design and fixes remain DinoMod's work. Public redistribution is blocked pending permission or a compatible published license. |
+| [PaperPad](https://github.com/chrissotraidis/paperpad) | An earlier Apple static-recompilation project with native macOS, iPhone, and iPad shell patterns: setup, touch controls, lifecycle, settings, and testing. | **Apple reference implementation.** DinoPad adapts architectural and UX patterns to a different game and upstream stack. It does not use Paper Mario game code, art, assets, or branding. |
+| [N64: Recompiled](https://github.com/N64Recomp/N64Recomp) | The general-purpose toolchain that statically recompiles supported N64 programs. | **Core upstream technology, inherited through Dino Recompiled.** DinoPad did not create the recompiler. |
+| [N64ModernRuntime](https://github.com/N64Recomp/N64ModernRuntime) | Shared runtime services used by modern N64 recompilation projects. | **Core upstream runtime, inherited through Dino Recompiled.** DinoPad maintains opt-in patches for static mods, separate profiles, restartable sessions, and mobile no-dynamic-code policy. |
+| [RT64](https://github.com/rt64/rt64) and its Plume backend | The modern renderer, including the Metal backend used on Apple hardware. | **Core upstream renderer, inherited through Dino Recompiled.** RT64 already supported Metal and macOS; DinoPad does not claim that work. DinoPad maintains iOS/iPadOS, UIKit, cross-build, and lifecycle patches needed by this app. |
+
+Exact versions, commits, dependency relationships, patch order, and patch
+hashes are recorded in [the pinned sources above](#1-pinned-sources) and
+[`dependencies.lock.json`](../dependencies.lock.json). Those records are the
+source of truth; names in the README are not a substitute for original
+licenses or notices.
+
+### Apple platform history
+
+“Apple support” can mean a renderer backend, a reusable runtime, or a complete
+game application. Those are not equivalent. The following table describes the
+published documentation and checked-out source at DinoPad's exact pins; it is
+not a claim about every later fork or unrecorded experiment.
+
+| Upstream at the pinned version | macOS | iOS | iPadOS |
+|---|---|---|---|
+| Dinosaur Planet: Recompiled v0.3.0 | No official app target was documented; upstream build instructions covered Windows and Linux. | No official app target documented. | No official app target documented. |
+| DinoMod Enhanced v0.9.3 | A mod for Dino Recompiled, not a standalone app; its build prerequisites covered Windows and Linux. | No native app target documented. | No native app target documented. |
+| PaperPad at `644945d` | **Yes.** Native Apple Silicon macOS was part of the reference project. | **Yes.** iPhone app and Simulator/device validation were documented. | **Yes.** iPad app and Simulator/device validation were documented. |
+| RT64 renderer | **Yes.** RT64 already provided Metal/macOS rendering support. | Not a complete game app; iOS was not listed as a supported application platform at the pin. | Not a complete game app; iPadOS was not listed as a supported application platform at the pin. |
+
+Therefore, DinoPad's Apple work should not be described as inventing static
+recompilation, restoration, RT64, Metal rendering, or the original Apple-shell
+ideas. Its contribution is making this particular game stack work as a
+coherent macOS/iPhone/iPad product, including the mobile renderer adaptations
+and runtime policies that the pinned base project did not provide.
+
+```mermaid
+flowchart LR
+    NR["N64: Recompiled<br/>static recompiler"] --> DR["Dinosaur Planet: Recompiled<br/>game port and integration"]
+    NMR["N64ModernRuntime<br/>runtime services"] --> DR
+    RT["RT64 + Plume<br/>renderer and Metal backend"] --> DR
+    DM["DinoMod Enhanced<br/>restoration fixes"] --> DP["DinoPad<br/>Apple application and patch layer"]
+    DR --> DP
+    PP["PaperPad<br/>Apple reference patterns"] -. architecture and UX reference .-> DP
+    DP --> MAC["macOS"]
+    DP --> IOS["iPhone"]
+    DP --> PAD["iPad"]
+```
+
+### Detailed acknowledgements
+
+DinoPad exists because of the work of many upstream communities. In addition
+to the directly credited projects above, the pinned build includes work from
+[SDL](https://github.com/libsdl-org/SDL),
+[RmlUi](https://github.com/mikke89/RmlUi),
+[FreeType](https://freetype.org/), and other transitive projects recorded in
+[`dependencies.lock.json`](../dependencies.lock.json) and the generated
+[compiled-dependency inventory](COMPILED_DEPENDENCY_INVENTORY.json).
+
+Thank you to the Dinosaur Planet preservation, decompilation, recompilation,
+modding, and tooling contributors whose research and engineering made every
+layer of this project possible. DinoPad's documentation should always preserve
+that provenance: the Apple app is DinoPad's work; the foundations remain the
+work of their original authors.
