@@ -1,5 +1,9 @@
 # DinoPad Status
 
+## To do: week of 7 December 2026
+
+1. **Releases paused note (Chris decides).** Merge or close [#27](https://github.com/chrissotraidis/dinopad/pull/27), which drops the "releases are paused" note.
+
 Last updated: 2026-08-19
 Current snapshot: DinoPad 0.1.2 Prototype-only release and continued Restored development
 Current phase: public setup refresh and Restored development
